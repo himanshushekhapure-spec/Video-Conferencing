@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Logs
+*.log
+logs/
+
+# Executables & binaries
+*.exe
+
+# Cloudflare / ngrok tunnel artifacts
+cf-tunnel-urls.txt
+cf-urls.txt
+urls-wide.txt
+
+# OS files
+desktop.ini
+.DS_Store
+Thumbs.db
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+
+# Build output
+dist/
+build/

@@ -3,7 +3,7 @@
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
-import { login, setAuthUserId } from "@/lib/api";
+import { login, logout, setAuthToken, setAuthUserId } from "@/lib/api";
 import { Lock } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,15 +43,22 @@ export function SignInForm() {
     setError("");
     setLoading(true);
     try {
+      // Wipe ALL previous user data before authenticating a new user.
+      // This guarantees zero cross-user data leakage even if no logout was performed.
+      logout();
+
       const data = await login(email, password);
       if (data?.token) {
-        document.cookie = `token=${data.token}; path=/`;
+        // Store in localStorage (primary) + cookie (SSR middleware reads this)
+        setAuthToken(data.token);
+        // "Remember me" → 30-day persistent cookie; default → session cookie
+        const maxAge = rememberMe ? "; Max-Age=2592000" : "";
+        document.cookie = `token=${data.token}; path=/; SameSite=Lax${maxAge}`;
         if (data?.user?.id) setAuthUserId(data.user.id);
         router.push("/dashboard");
       }
     } catch (err) {
-      alert("Invalid credentials");
-      setError(err instanceof Error ? err.message : "Sign in failed");
+      setError(err instanceof Error ? err.message : "Invalid credentials. Please try again.");
     } finally {
       setLoading(false);
     }
@@ -82,10 +89,14 @@ export function SignInForm() {
         type="button"
         variant="secondary"
         fullWidth
-        onClick={() => router.push("/dashboard")}
+        disabled
+        title="Google sign-in is not yet available"
       >
         <GoogleIcon />
         Sign in with Google
+        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Coming soon
+        </span>
       </Button>
 
       <div className="relative">

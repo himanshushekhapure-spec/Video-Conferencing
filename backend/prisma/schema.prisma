@@ -1,0 +1,43 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// Prisma 7: connection URL in prisma.config.ts (not in schema — required when using adapter)
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id        String    @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  fullName  String?   @map("full_name") @db.VarChar(255)
+  email     String    @unique @db.VarChar(255)
+  password  String    @db.VarChar(255)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  meetings  Meeting[]
+
+  @@map("users")
+}
+
+model Meeting {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  hostId      String   @map("host_id") @db.Uuid
+  meetingCode String   @unique @map("meeting_code") @db.VarChar(255)
+  title       String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  host        User     @relation(fields: [hostId], references: [id], onDelete: Cascade)
+
+  @@map("meetings")
+}
+
+model MeetingTranscript {
+  id          String   @id @default(dbgenerated("uuid_generate_v4()")) @db.Uuid
+  meetingId   String   @map("meeting_id") @db.VarChar(255)
+  meetingName String   @map("meeting_name") @db.VarChar(255)
+  transcript  String   @db.Text
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@map("meeting_transcripts")
+}

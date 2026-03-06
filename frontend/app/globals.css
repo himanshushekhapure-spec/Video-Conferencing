@@ -124,3 +124,10 @@ body {
   font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
+/* Video grid: prevent stretching/overflow, maintain aspect ratio */
+.video-grid video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+

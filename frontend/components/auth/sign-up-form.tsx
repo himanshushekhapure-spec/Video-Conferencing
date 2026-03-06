@@ -110,9 +110,18 @@ export function SignUpForm() {
         </p>
       )}
 
-      <Button type="button" variant="secondary" fullWidth>
+      <Button
+        type="button"
+        variant="secondary"
+        fullWidth
+        disabled
+        title="Google sign-up is not yet available"
+      >
         <GoogleIcon />
         Continue with Google
+        <span className="ml-auto rounded-full bg-muted px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted-foreground">
+          Coming soon
+        </span>
       </Button>
 
       <div className="relative">
